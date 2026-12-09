@@ -252,15 +252,18 @@
 \tl_new:N \l_cv_work_description_tl
 \tl_new:N \l_cv_work_items_tl
 
+% Tracks whether a work entry has already been printed.
+\bool_new:N \g_cv_work_entry_printed_bool
+
 \keys_define:nn { cv / work }
   {
-    title        .tl_set:N = \l_cv_work_title_tl,
+    title         .tl_set:N = \l_cv_work_title_tl,
     title_regular .tl_set:N = \l_cv_work_title_regular_tl,
-    organization .tl_set:N = \l_cv_work_organization_tl,
-    dates        .tl_set:N = \l_cv_work_dates_tl,
-    location     .tl_set:N = \l_cv_work_location_tl,
-    description  .tl_set:N = \l_cv_work_description_tl,
-    items        .tl_set:N = \l_cv_work_items_tl,
+    organization  .tl_set:N = \l_cv_work_organization_tl,
+    dates         .tl_set:N = \l_cv_work_dates_tl,
+    location      .tl_set:N = \l_cv_work_location_tl,
+    description   .tl_set:N = \l_cv_work_description_tl,
+    items         .tl_set:N = \l_cv_work_items_tl,
   }
 
 \cs_new_protected:Npn \cv_work_clear:
@@ -324,7 +327,17 @@
   {
     \cv_work_clear:
     \keys_set:nn { cv / work } { #1 }
+
+    % Add spacing only between active entries.
+    \bool_if:NT \g_cv_work_entry_printed_bool
+      {
+        \par\vspace{1em}
+      }
+
     \cv_work_print:
+
+    % Mark that an entry has been printed.
+    \bool_gset_true:N \g_cv_work_entry_printed_bool
   }
 
 \ExplSyntaxOff
@@ -339,6 +352,7 @@
 \newcolumntype{B}{>{\raggedright\arraybackslash}X}
 \renewcommand\tabularxcolumn[1]{b{#1}}
 
+% Variables
 \tl_new:N \l_cv_education_title_tl
 \tl_new:N \l_cv_education_title_regular_tl
 \tl_new:N \l_cv_education_institution_tl
@@ -346,18 +360,22 @@
 \tl_new:N \l_cv_education_location_tl
 \tl_new:N \l_cv_education_area_tl
 \tl_new:N \l_cv_education_focus_tl
+\tl_new:N \l_cv_education_certificate_url_tl
 
+% Key definitions
 \keys_define:nn { cv / education }
   {
-    title         .tl_set:N = \l_cv_education_title_tl,
-    title_regular .tl_set:N = \l_cv_education_title_regular_tl,
-    institution   .tl_set:N = \l_cv_education_institution_tl,
-    dates         .tl_set:N = \l_cv_education_dates_tl,
-    location      .tl_set:N = \l_cv_education_location_tl,
-    area          .tl_set:N = \l_cv_education_area_tl,
-    focus         .tl_set:N = \l_cv_education_focus_tl,
+    title           .tl_set:N = \l_cv_education_title_tl,
+    title_regular   .tl_set:N = \l_cv_education_title_regular_tl,
+    institution     .tl_set:N = \l_cv_education_institution_tl,
+    dates           .tl_set:N = \l_cv_education_dates_tl,
+    location        .tl_set:N = \l_cv_education_location_tl,
+    area            .tl_set:N = \l_cv_education_area_tl,
+    focus           .tl_set:N = \l_cv_education_focus_tl,
+    certificate_url .tl_set:N = \l_cv_education_certificate_url_tl,
   }
 
+% Clear variables before each entry
 \cs_new_protected:Npn \cv_education_clear:
   {
     \tl_clear:N \l_cv_education_title_tl
@@ -367,8 +385,10 @@
     \tl_clear:N \l_cv_education_location_tl
     \tl_clear:N \l_cv_education_area_tl
     \tl_clear:N \l_cv_education_focus_tl
+    \tl_clear:N \l_cv_education_certificate_url_tl
   }
 
+% Print title
 \cs_new_protected:Npn \cv_education_print_title:
   {
     \CVTableHeadingFont
@@ -377,6 +397,22 @@
       {, ~\tl_use:N \l_cv_education_title_regular_tl}
   }
 
+% Optional hyperlink wrapper
+\cs_new_protected:Npn \cv_education_print_link:n #1
+  {
+    \tl_if_empty:NTF \l_cv_education_certificate_url_tl
+      {#1}
+      {
+        \group_begin:
+        \hypersetup{hidelinks}
+        \exp_args:NV \href
+          \l_cv_education_certificate_url_tl
+          {#1}
+        \group_end:
+      }
+  }
+
+% Print education entry
 \cs_new_protected:Npn \cv_education_print:
   {
     \Needspace{6\baselineskip}
@@ -387,30 +423,36 @@
     \renewcommand{\arraystretch}{1.0}
 
     \par\noindent
-    \begin{tabularx}{\textwidth}{
-      B
-      >{\raggedleft\arraybackslash}b{\CVTableMetaColumnWidth}
-    }
 
+    \cv_education_print_link:n
       {
-        \cv_education_print_title:
-        \enspace\textperiodcentered\enspace
-        {\CVTableMetaFont\itshape\color{cvTableMetaTextColor}
-         \tl_use:N \l_cv_education_institution_tl}
-        \enspace\textperiodcentered\enspace
-        {\CVTableMetaFont\itshape\color{cvTableMetaTextColor}
-         \tl_use:N \l_cv_education_location_tl}
-      }
-      &
-      {\CVTableMetaFont\itshape\color{cvTableMetaTextColor}
-       \tl_use:N \l_cv_education_dates_tl}
-      \\
+        \begin{tabularx}{\textwidth}{
+          B
+          >{\raggedleft\arraybackslash}b{\CVTableMetaColumnWidth}
+        }
 
-    \end{tabularx}
+          {
+            \cv_education_print_title:
+            \enspace\textperiodcentered\enspace
+            {\CVTableMetaFont\itshape\color{cvTableMetaTextColor}
+             \tl_use:N \l_cv_education_institution_tl}
+            \enspace\textperiodcentered\enspace
+            {\CVTableMetaFont\itshape\color{cvTableMetaTextColor}
+             \tl_use:N \l_cv_education_location_tl}
+          }
+          &
+          {\CVTableMetaFont\itshape\color{cvTableMetaTextColor}
+           \tl_use:N \l_cv_education_dates_tl}
+          \\
+
+        \end{tabularx}
+      }
+
     \par
     \endgroup
   }
 
+% Public command
 \NewDocumentCommand{\Education}{m}
   {
     \cv_education_clear:
