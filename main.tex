@@ -7,74 +7,17 @@
 
 \begin{document}
 
-% %% -------------------- Engelsk --------------------
-% \input{Engelsk/header.tex}
 
-% Data and technology professional with experience developing,
-% integrating and improving data platforms and digital solutions.
-% \\\\
-% Combines technical understanding and analytical problem-solving
-% with experience in data pipelines, system integration,
-% data quality and operational monitoring.
-% Experienced in investigating technical issues, validating data
-% flows and translating complex requirements into practical,
-% maintainable solutions.
-% \\
-% Brings a structured and collaborative approach to troubleshooting,
-% documentation and continuous improvement, with an interest in
-% making complex data processes more reliable and transparent.
+% Language selection
+\newif\ifCVEnglish
+% \CVEnglishtrue        % English
+\CVEnglishfalse     % Danish
 
-
-% \input{Engelsk/work_experience.tex}
-
-% \input{Engelsk/education.tex}
-
-% \input{Engelsk/competences}
-
-% \input{Engelsk/certificates}
-
-% \input{Engelsk/languages}
-
-
-% \CVSection{Personal Profile}
-% I am a very passionate, outgoing, and curious person who loves learning, experimenting, and immersing myself in every 
-% area of my work. As a creative handywoman, I engage in different projects - everything from sewing to building a balcony 
-% for the family dog. I go bouldering, knit, read novels, play board games, brew wine, and enjoy outdoor activities, 
-% especially hiking and foraging.
-
-% \CVSection[4\baselineskip]{References}
-% Available upon on request
-
-%% -------------------- End --------------------
-
-
-
-%% -------------------- Dansk --------------------
-\input{Dansk/header.tex}
-
-
-\input{Dansk/work_experience.tex}
-
-\input{Dansk/education.tex}
-
-\input{Dansk/competences}
-
-\input{Dansk/certificates}
-
-\input{Dansk/languages}
-
-\CVSection{Personal Profile}
-I am a very passionate, outgoing, and curious person who loves learning, experimenting, and immersing myself in every 
-area of my work. As a creative handywoman, I engage in different projects - everything from sewing to building a balcony 
-for the family dog. I go bouldering, knit, read novels, play board games, brew wine, and enjoy outdoor activities, 
-especially hiking and foraging.
-
-\CVSection[4\baselineskip]{References}
-Available upon on request
-
-
-%% -------------------- End --------------------
-
+\ifCVEnglish
+    \input{Engelsk/cv.tex}
+\else
+    \input{Dansk/cv.tex}
+\fi
 
 
 \end{document}
